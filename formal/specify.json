@@ -20,5 +20,8 @@
   },
   "ratchet": {
     "floor": "strict"
+  },
+  "gate": {
+    "pushRecords": true
   }
 }
