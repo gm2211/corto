@@ -1,7 +1,6 @@
 import argparse
 import board
 import busio
-import time
 import adafruit_ads1x15.ads1015 as ADS
 from adafruit_ads1x15.analog_in import AnalogIn
 
@@ -43,7 +42,8 @@ class BoatRemote:
 
     def __read_knobs(self, rudder, sail, throttle):
         def r(v):
-            percent = round(v / 3.3 * 100, 0)
+            # An int: the boat parses R50, not R50.0
+            percent = int(round(v / 3.3 * 100, 0))
             return max(0, min(100, percent))
 
         def changed(prev, new):
@@ -90,12 +90,12 @@ class BoatRemote:
         if command == "w":
             throttle = min(100, throttle + 10)
             self.__show(f"throttle up {throttle}")
-            self.__send_throttle(throttle)
+            self.__send_throttle(Percent(throttle))
             return rudder, sail, throttle
         if command == "s":
             throttle = max(0, throttle - 10)
             self.__show(f"throttle down {throttle}")
-            self.__send_throttle(throttle)
+            self.__send_throttle(Percent(throttle))
             return rudder, sail, throttle
         return rudder, sail, throttle
 
@@ -107,7 +107,7 @@ class BoatRemote:
         serialized = SetSail(sail).serialize_for_lora()
         self.radio.send(serialized)
 
-    def __send_throttle(self, throttle):
+    def __send_throttle(self, throttle: Percent):
         serialized = SetThrottle(throttle).serialize_for_lora()
         self.radio.send(serialized)
 

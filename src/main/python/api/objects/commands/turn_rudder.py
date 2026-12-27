@@ -26,6 +26,8 @@ class TurnRudder(NamedTuple):
     @staticmethod
     def __parse_num(data: str) -> Optional[int]:
         try:
-            return int(data[len(TurnRudder.CMD_STRING):])
+            value = int(data[len(TurnRudder.CMD_STRING):])
         except ValueError:
             return None
+        # Out-of-range values are malformed commands: Percent would raise on them inside the radio callback.
+        return value if 0 <= value <= 100 else None

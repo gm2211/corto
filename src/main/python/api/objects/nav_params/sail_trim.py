@@ -13,13 +13,16 @@ class SailTrim(Enum):
 
     @classmethod
     def from_angle(cls: Type["SailTrim"], angle: Angle) -> "SailTrim":
-        if angle.degrees in range(0, 45) or angle.degrees in range(315, 360):
+        # Compare numbers, not range membership: 44.5 is not `in range(0, 45)`, so fractional angles ran.
+        degrees = angle.degrees % 360
+        off_the_wind = min(degrees, 360 - degrees)  # 0 to 180, the same on either tack
+        if off_the_wind < 45:
             return cls.CLOSE_HAULED
-        if angle.degrees in range(45, 79) or angle.degrees in range(281, 315):
+        if off_the_wind < 79:
             return cls.CLOSE_REACH
-        if angle.degrees in range(79, 101) or angle.degrees in range(258, 281):
+        if off_the_wind < 101:
             return cls.BEAM_REACH
-        if angle.degrees in range(101, 160) or angle.degrees in range(202, 258):
+        if off_the_wind < 160:
             return cls.BROAD_REACH
         return cls.RUNNING
 

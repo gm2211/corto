@@ -1,0 +1,39 @@
+# Customized from the Specify starter: a test job writes the JUnit report that Verify lines read.
+name: Specify
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary :all: -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check .
+      - name: ShellCheck
+        run: shellcheck --severity=warning src/main/python/boat/*.sh src/main/python/transmitter/*.sh
+      - name: Tests
+        run: python -m pytest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: reports/pytest.xml
+  formal:
+    needs: test
+    uses: gm2211/specify/.github/workflows/formal.yml@v0.14.1
+    with:
+      specify-ref: v0.14.1
+      test-reports-artifact: test-reports
+  comment:
+    needs: formal
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      pull-requests: write
+    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.14.1
