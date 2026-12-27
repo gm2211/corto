@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "architecture": {
+    "required": true,
+    "tool": "ael",
+    "requireNegativeControl": true,
+    "allowCoverageRegression": false,
+    "waiver": {
+      "reason": "AEL 0.3.0 parses no shell. The four Raspberry Pi scripts (boat/run.sh, boat/setup.sh, transmitter/run.sh, transmitter/setup.sh) install packages and start one Python program each; they import no corto module. ShellCheck runs on them in CI.",
+      "reviewedBy": "Claude (Opus 5.5) for gm2211; not yet reviewed by a person"
+    }
+  },
+  "policy": "strict",
+  "testReports": [
+    "reports/pytest.xml"
+  ],
+  "reviewRecords": "openspec/reviews",
+  "linters": {
+    "required": true
+  },
+  "ratchet": {
+    "floor": "strict"
+  }
+}

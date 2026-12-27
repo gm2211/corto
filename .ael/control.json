@@ -1,0 +1,4 @@
+{
+  "source": "src/main/python/boat/navigation/navigator.py",
+  "import": "from src.main.python.boat.controls.servos_controller import ServosController"
+}

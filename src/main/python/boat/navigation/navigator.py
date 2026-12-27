@@ -26,10 +26,15 @@ class Navigator:
         nav_params: NavParams = self.nav_params_recorder.get_cur_nav_params()
         cur_heading: Angle = nav_params.heading
         desired_heading: Angle = self.__bearing_to(cur_pos, dest)
-        heading_diff: Angle = self.__angle_diff(cur_heading, desired_heading)
+        # Positive: the destination is to port (counter-clockwise), so turn left. Negative: turn right.
+        heading_diff: Angle = self.__signed_angle_diff(cur_heading, desired_heading)
         # TODO: Be more granular with rudder position
-        rudder_position: RudderPosition = (RudderPosition.left(Percent(100))
-                                           if heading_diff.degrees > 0 else RudderPosition.right(Percent(100)))
+        if heading_diff.degrees > 0:
+            rudder_position: RudderPosition = RudderPosition.left(Percent(100))
+        elif heading_diff.degrees < 0:
+            rudder_position = RudderPosition.right(Percent(100))
+        else:
+            rudder_position = RudderPosition.center()
         # Normalize the angle to be between 0 and 180 degrees
         angle_between_boat_and_wind: int = abs(
             self.__normalize_with_sign(
@@ -72,6 +77,14 @@ class Navigator:
         diff: float = (a.degrees - b.degrees) % 360
         if a.degrees < b.degrees:
             return Angle(360 - diff)
+        return Angle(diff)
+
+    @staticmethod
+    def __signed_angle_diff(a: Angle, b: Angle) -> Angle:
+        """a - b along the shorter arc, in (-180, 180]. __angle_diff is unsigned, so it cannot steer."""
+        diff: float = (a.degrees - b.degrees) % 360
+        if diff > 180:
+            diff -= 360
         return Angle(diff)
 
     @staticmethod

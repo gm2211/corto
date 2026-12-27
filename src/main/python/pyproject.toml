@@ -1,0 +1,5 @@
+# Marks an import root for the architecture checker (AEL): modules here import each other as
+# top-level packages (see the pytest pythonpath in the root pyproject.toml). Not a separate package.
+[project]
+name = "corto-python"
+version = "0.1.0"

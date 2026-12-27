@@ -1,0 +1,323 @@
+{
+  "version": 2,
+  "requirements": {
+    "architecture/Component boundaries hold": {
+      "links": [
+        {
+          "link": "ael .ael",
+          "expect": "holds",
+          "definition": "tree:e430023aadc3ed1b"
+        }
+      ]
+    },
+    "architecture/Only hardware drivers touch the Raspberry Pi": {
+      "waived": "a static import rule, enforced by Ruff and checked by tests on both sides of it"
+    },
+    "controls/Each new attitude moves the servos once": {
+      "waived": "a single last-value comparison, covered by tests of both callers"
+    },
+    "controls/Servos and motor stay within the calibrated limits": {
+      "waived": "fixed linear maps onto hardware ranges, covered by tests at each limit"
+    },
+    "radio-commands/Commands round-trip over LoRa": {
+      "waived": "finite text format, covered by round-trip tests over every command and boundary value"
+    },
+    "radio-commands/Malformed commands are rejected": {
+      "waived": "input validation of a finite format, covered by tests over each boundary"
+    },
+    "radio-commands/Telemetry is one pipe-separated line": {
+      "waived": "fixed text layout, covered by a test of every field"
+    },
+    "radio-commands/The boat routes each command to its controller": {
+      "waived": "one dispatch per message with no state between messages, covered by tests"
+    },
+    "remote/The remote sends only commands the boat parses": {
+      "waived": "each send is one formatted message, covered by tests against the boat's parsers"
+    },
+    "steering/The rudder turns the shorter way to the destination": {
+      "links": [
+        {
+          "link": "quint formal/Steering.qnt settlesOnBearing temporal tlc main=Steering",
+          "expect": "holds",
+          "definition": "69c6e277365ebb9c"
+        },
+        {
+          "link": "quint formal/Steering.qnt settlesOnBearing temporal tlc main=SteeringBefore",
+          "expect": "fails",
+          "definition": "69c6e277365ebb9c"
+        },
+        {
+          "link": "quint formal/Steering.qnt turnsTheShortWay invariant tlc main=Steering",
+          "expect": "holds",
+          "definition": "9b3e8a44dadeee30"
+        },
+        {
+          "link": "quint formal/Steering.qnt turnsTheShortWay invariant tlc main=SteeringBefore",
+          "expect": "fails",
+          "definition": "9b3e8a44dadeee30"
+        }
+      ]
+    },
+    "steering/The sail is trimmed to the angle of the wind": {
+      "waived": "a clamped linear map, covered by tests over a grid of headings and winds"
+    },
+    "telemetry/A wind angle names one point of sail": {
+      "waived": "a five-band classifier, covered by tests at every band edge and every tenth of a degree for symmetry"
+    },
+    "telemetry/Sensors report a defined reading before they are wired": {
+      "waived": "fixed placeholder readings, covered by tests that read each sensor"
+    }
+  },
+  "review": {
+    "architecture/Component boundaries hold": {
+      "intent": "1160f30b7e68493f",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_component_boundaries_hold",
+        "test_component_boundaries_reject_a_forbidden_import"
+      ],
+      "bindings": [
+        "Implementation .ael/system.k",
+        "Implementation src/__init__.py",
+        "Implementation src/main/__init__.py",
+        "Implementation src/main/python/__init__.py",
+        "Implementation src/main/python/boat/run.sh",
+        "Implementation src/main/python/boat/setup.sh",
+        "Implementation src/main/python/utils/raspi-spi-reassign.py",
+        "Test-source src/test/python/test_component_boundaries.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "architecture/Only hardware drivers touch the Raspberry Pi": {
+      "intent": "b34595062d8d1d11",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_hardware_imports_in_drivers_pass_the_lint",
+        "test_hardware_imports_outside_drivers_fail_the_lint"
+      ],
+      "bindings": [
+        "Implementation pyproject.toml",
+        "Implementation src/main/python/lora/__init__.py",
+        "Implementation src/main/python/lora/radio.py",
+        "Test-source src/test/python/test_project_rules.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "controls/Each new attitude moves the servos once": {
+      "intent": "f01d4dd8b6463b43",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_an_unchanged_attitude_does_not_move_the_servos",
+        "test_attitude_drives_rudder_then_sail",
+        "test_attitude_equality_compares_rudder_and_sail",
+        "test_corto_applies_a_new_attitude_once"
+      ],
+      "bindings": [
+        "Implementation src/main/python/api/objects/nav_params/boat_attitude.py",
+        "Implementation src/main/python/boat/__init__.py",
+        "Implementation src/main/python/boat/controls/__init__.py",
+        "Implementation src/main/python/boat/controls/boat_attitude_controller.py",
+        "Implementation src/main/python/boat/corto.py",
+        "Test-source src/test/python/test_attitude_control.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "controls/Servos and motor stay within the calibrated limits": {
+      "intent": "1fb905b4fedc84ea",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_fifty_percent_returns_the_servo_to_its_zero_position",
+        "test_servo_percent_maps_onto_the_calibrated_range",
+        "test_throttle_maps_onto_the_motor_duty_cycle",
+        "test_zero_throttle_disables_the_motor"
+      ],
+      "bindings": [
+        "Implementation src/main/python/api/objects/units/rudder_position.py",
+        "Implementation src/main/python/boat/controls/servos_controller.py",
+        "Implementation src/main/python/utils/range_utils.py",
+        "Test-source src/test/python/test_attitude_control.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "radio-commands/Commands round-trip over LoRa": {
+      "intent": "e95a74950ebd196f",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_every_command_prefix_is_claimed_by_exactly_one_command",
+        "test_percent_commands_round_trip",
+        "test_send_telemetry_is_a_bare_t",
+        "test_set_destination_round_trips"
+      ],
+      "bindings": [
+        "Implementation src/main/python/api/__init__.py",
+        "Implementation src/main/python/api/objects/__init__.py",
+        "Implementation src/main/python/api/objects/commands/__init__.py",
+        "Implementation src/main/python/api/objects/commands/send_telemetry.py",
+        "Implementation src/main/python/api/objects/commands/set_destination.py",
+        "Implementation src/main/python/api/objects/commands/set_sail.py",
+        "Implementation src/main/python/api/objects/commands/set_throttle.py",
+        "Implementation src/main/python/api/objects/commands/turn_rudder.py",
+        "Implementation src/main/python/api/objects/units/__init__.py",
+        "Implementation src/main/python/api/objects/units/gps_coord.py",
+        "Implementation src/main/python/api/objects/units/percent.py",
+        "Test-source src/test/python/test_lora_commands.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "radio-commands/Malformed commands are rejected": {
+      "intent": "f50564705edfe5bf",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_malformed_destinations_are_rejected",
+        "test_malformed_percent_commands_are_rejected",
+        "test_percent_rejects_values_outside_0_to_100"
+      ],
+      "bindings": [
+        "Implementation src/main/python/api/objects/commands/set_destination.py",
+        "Implementation src/main/python/api/objects/commands/set_sail.py",
+        "Implementation src/main/python/api/objects/commands/set_throttle.py",
+        "Implementation src/main/python/api/objects/commands/turn_rudder.py",
+        "Implementation src/main/python/api/objects/units/gps_coord.py",
+        "Implementation src/main/python/api/objects/units/percent.py",
+        "Test-source src/test/python/test_lora_commands.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "radio-commands/Telemetry is one pipe-separated line": {
+      "intent": "4ac62dee6fd5232c",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_nav_params_serialize_in_field_order"
+      ],
+      "bindings": [
+        "Implementation src/main/python/api/objects/nav_params/__init__.py",
+        "Implementation src/main/python/api/objects/nav_params/nav_params.py",
+        "Implementation src/main/python/api/objects/units/angle.py",
+        "Implementation src/main/python/api/objects/units/knots.py",
+        "Implementation src/main/python/api/objects/units/speed.py",
+        "Test-source src/test/python/test_telemetry_format.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "radio-commands/The boat routes each command to its controller": {
+      "intent": "f32b6eb61df2c9d4",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_malformed_commands_are_ignored_without_raising",
+        "test_manual_commands_reach_the_controller",
+        "test_set_destination_updates_the_destination",
+        "test_telemetry_request_is_answered_with_the_recorded_nav_params"
+      ],
+      "bindings": [
+        "Caller src/main/python/boat/corto.py",
+        "Dependency src/main/python/lora/radio.py 75869a81e14f3f67dbd9f76c9aea5e62748046b9ea777a55ef7fa9f5ef5b1018",
+        "Implementation src/main/python/boat/comms/__init__.py",
+        "Implementation src/main/python/boat/comms/command_receiver.py",
+        "Implementation src/main/python/boat/telemetry/__init__.py",
+        "Implementation src/main/python/boat/telemetry/nav_params_recorder.py",
+        "Test-source src/test/python/test_command_dispatch.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "remote/The remote sends only commands the boat parses": {
+      "intent": "d50b6fd8295aa9fd",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_keyboard_commands_send_parseable_commands",
+        "test_knob_readings_are_sent_as_integer_percents"
+      ],
+      "bindings": [
+        "Dependency src/main/python/lora/__init__.py e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Dependency src/main/python/lora/radio.py 75869a81e14f3f67dbd9f76c9aea5e62748046b9ea777a55ef7fa9f5ef5b1018",
+        "Implementation src/main/python/transmitter/__init__.py",
+        "Implementation src/main/python/transmitter/boat_remote.py",
+        "Implementation src/main/python/transmitter/run.sh",
+        "Implementation src/main/python/transmitter/setup.sh",
+        "Test-source src/test/python/test_remote.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "steering/The rudder turns the shorter way to the destination": {
+      "intent": "e16134b5fdaeec81",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_bearing_to_destination_matches_the_compass_direction",
+        "test_rudder_examples",
+        "test_rudder_left_and_right_mirror_around_center",
+        "test_rudder_turns_the_shorter_way_for_every_heading_and_bearing"
+      ],
+      "bindings": [
+        "Dependency src/main/python/boat/telemetry/sensors/gps_locator.py b1dc3398b05893ee1915102ae9416914d0177170822fc383270aa86ee2dfe37d",
+        "Implementation src/main/python/api/objects/nav_params/boat_attitude.py",
+        "Implementation src/main/python/api/objects/units/rudder_position.py",
+        "Implementation src/main/python/boat/navigation/__init__.py",
+        "Implementation src/main/python/boat/navigation/navigator.py",
+        "Test-source src/test/python/test_steering.py"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/Steering.qnt 65a70029baca079075197ede886313bc21b40a238ddbc24df825c5b4e2d9560d"
+      ]
+    },
+    "steering/The sail is trimmed to the angle of the wind": {
+      "intent": "ea390bfb943db921",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_remap_is_linear_and_can_invert_a_range",
+        "test_sail_trim_follows_the_angle_to_the_wind",
+        "test_sail_trim_is_always_a_valid_percent"
+      ],
+      "bindings": [
+        "Dependency src/main/python/boat/telemetry/sensors/wind_vane.py 291aea6df9808369d7eb6bc3ee9c459d8695f8724ee04194d4a82eba8c5472cd",
+        "Implementation src/main/python/boat/navigation/navigator.py",
+        "Implementation src/main/python/utils/__init__.py",
+        "Implementation src/main/python/utils/range_utils.py",
+        "Test-source src/test/python/test_steering.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "telemetry/A wind angle names one point of sail": {
+      "intent": "1d2898ffd8bde15d",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_point_of_sail_from_wind_angle",
+        "test_point_of_sail_is_the_same_on_either_tack"
+      ],
+      "bindings": [
+        "Implementation src/main/python/api/objects/nav_params/sail_trim.py",
+        "Test-source src/test/python/test_sensors.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "telemetry/Sensors report a defined reading before they are wired": {
+      "intent": "bae2de89e0d0c687",
+      "tests": [
+        "report: reports/pytest.xml",
+        "test_placeholder_sensors_report_a_defined_reading",
+        "test_wind_direction_estimate_is_the_wind_vane_reading"
+      ],
+      "bindings": [
+        "Caller src/main/python/boat/navigation/navigator.py",
+        "Implementation src/main/python/boat/telemetry/sensors/__init__.py",
+        "Implementation src/main/python/boat/telemetry/sensors/gps_locator.py",
+        "Implementation src/main/python/boat/telemetry/sensors/speed_over_water_sensor.py",
+        "Implementation src/main/python/boat/telemetry/sensors/wind_vane.py",
+        "Implementation src/main/python/boat/telemetry/wind_direction_estimator.py",
+        "Test-source src/test/python/test_sensors.py"
+      ],
+      "bounds": [],
+      "models": []
+    }
+  }
+}

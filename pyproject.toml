@@ -17,3 +17,36 @@ pimoroni-ioexpander = "^0.0.5"
 [build-system]
 requires = ["poetry-core>=1.9.0"]
 build-backend = "poetry.core.masonry.api"
+# Tests run on any machine: src/test/python/hardware_stubs.py stands in for the Raspberry Pi libraries.
+#   python -m pip install -r requirements-dev.txt && python -m pytest
+[tool.pytest.ini_options]
+pythonpath = ["src/main/python", "src/main/python/boat"]
+testpaths = ["src/test/python"]
+addopts = "--junitxml=reports/pytest.xml"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+# Vendored Adafruit script, kept as published.
+extend-exclude = ["src/main/python/utils/raspi-spi-reassign.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# Requirement "Only hardware drivers touch the Raspberry Pi" (openspec/specs/architecture/spec.md):
+# these libraries need the Pi's buses, so only the driver modules may import them.
+"board".msg = "Only hardware drivers touch the Raspberry Pi: import board in lora/radio.py or transmitter/boat_remote.py only"
+"busio".msg = "Only hardware drivers touch the Raspberry Pi: import busio in lora/radio.py or transmitter/boat_remote.py only"
+"digitalio".msg = "Only hardware drivers touch the Raspberry Pi: import digitalio in lora/radio.py only"
+"adafruit_rfm9x".msg = "Only hardware drivers touch the Raspberry Pi: import adafruit_rfm9x in lora/radio.py only"
+"adafruit_ssd1306".msg = "Only hardware drivers touch the Raspberry Pi: import adafruit_ssd1306 in lora/radio.py only"
+"adafruit_ads1x15".msg = "Only hardware drivers touch the Raspberry Pi: import adafruit_ads1x15 in transmitter/boat_remote.py only"
+"RPi".msg = "Only hardware drivers touch the Raspberry Pi: import RPi.GPIO in lora/radio.py only"
+"inventorhatmini".msg = "Only hardware drivers touch the Raspberry Pi: import inventorhatmini in boat/controls/servos_controller.py only"
+"ioexpander".msg = "Only hardware drivers touch the Raspberry Pi: import ioexpander in boat/controls/servos_controller.py only"
+
+[tool.ruff.lint.per-file-ignores]
+"src/main/python/lora/radio.py" = ["TID251"]
+"src/main/python/transmitter/boat_remote.py" = ["TID251"]
+"src/main/python/boat/controls/servos_controller.py" = ["TID251"]
