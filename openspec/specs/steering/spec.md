@@ -28,6 +28,7 @@ turning at most half a circle and then holds it.
 - Implementation: src/main/python/api/objects/nav_params/boat_attitude.py
 - Dependency: src/main/python/boat/telemetry/sensors/gps_locator.py
 - Test-source: src/test/python/test_steering.py
+- Invariant: yes
 - Formal: quint formal/Steering.qnt turnsTheShortWay main=Steering backend=tlc
 - Formal: quint formal/Steering.qnt turnsTheShortWay main=SteeringBefore expect=fails backend=tlc
 - Formal: quint formal/Steering.qnt settlesOnBearing temporal main=Steering backend=tlc
@@ -66,7 +67,6 @@ The trim SHALL always be a valid percent.
 - Implementation: src/main/python/utils/__init__.py
 - Dependency: src/main/python/boat/telemetry/sensors/wind_vane.py
 - Test-source: src/test/python/test_steering.py
-- Formal: none (a clamped linear map, covered by tests over a grid of headings and winds)
 - Verify: test test_sail_trim_follows_the_angle_to_the_wind
 - Verify: test test_sail_trim_is_always_a_valid_percent
 - Verify: test test_remap_is_linear_and_can_invert_a_range

@@ -10,30 +10,6 @@
         }
       ]
     },
-    "architecture/Only hardware drivers touch the Raspberry Pi": {
-      "waived": "a static import rule, enforced by Ruff and checked by tests on both sides of it"
-    },
-    "controls/Each new attitude moves the servos once": {
-      "waived": "a single last-value comparison, covered by tests of both callers"
-    },
-    "controls/Servos and motor stay within the calibrated limits": {
-      "waived": "fixed linear maps onto hardware ranges, covered by tests at each limit"
-    },
-    "radio-commands/Commands round-trip over LoRa": {
-      "waived": "finite text format, covered by round-trip tests over every command and boundary value"
-    },
-    "radio-commands/Malformed commands are rejected": {
-      "waived": "input validation of a finite format, covered by tests over each boundary"
-    },
-    "radio-commands/Telemetry is one pipe-separated line": {
-      "waived": "fixed text layout, covered by a test of every field"
-    },
-    "radio-commands/The boat routes each command to its controller": {
-      "waived": "one dispatch per message with no state between messages, covered by tests"
-    },
-    "remote/The remote sends only commands the boat parses": {
-      "waived": "each send is one formatted message, covered by tests against the boat's parsers"
-    },
     "steering/The rudder turns the shorter way to the destination": {
       "links": [
         {
@@ -57,15 +33,6 @@
           "definition": "9b3e8a44dadeee30"
         }
       ]
-    },
-    "steering/The sail is trimmed to the angle of the wind": {
-      "waived": "a clamped linear map, covered by tests over a grid of headings and winds"
-    },
-    "telemetry/A wind angle names one point of sail": {
-      "waived": "a five-band classifier, covered by tests at every band edge and every tenth of a degree for symmetry"
-    },
-    "telemetry/Sensors report a defined reading before they are wired": {
-      "waived": "fixed placeholder readings, covered by tests that read each sensor"
     }
   },
   "review": {
@@ -87,7 +54,8 @@
         "Test-source src/test/python/test_component_boundaries.py"
       ],
       "bounds": [],
-      "models": []
+      "models": [],
+      "invariant": true
     },
     "architecture/Only hardware drivers touch the Raspberry Pi": {
       "intent": "b34595062d8d1d11",
@@ -266,7 +234,8 @@
       "bounds": [],
       "models": [
         "formal/Steering.qnt 65a70029baca079075197ede886313bc21b40a238ddbc24df825c5b4e2d9560d"
-      ]
+      ],
+      "invariant": true
     },
     "steering/The sail is trimmed to the angle of the wind": {
       "intent": "ea390bfb943db921",

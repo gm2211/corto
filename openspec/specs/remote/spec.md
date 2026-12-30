@@ -19,7 +19,6 @@ well-formed radio command: an integer percent from 0 to 100 after its prefix. Kn
 - Dependency: src/main/python/lora/radio.py
 - Dependency: src/main/python/lora/__init__.py
 - Test-source: src/test/python/test_remote.py
-- Formal: none (each send is one formatted message, covered by tests against the boat's parsers)
 - Verify: test test_knob_readings_are_sent_as_integer_percents
 - Verify: test test_keyboard_commands_send_parseable_commands
 
