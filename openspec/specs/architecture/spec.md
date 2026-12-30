@@ -22,6 +22,7 @@ remote code. The remote SHALL NOT import boat code.
 - Implementation: src/main/python/utils/raspi-spi-reassign.py
 - Implementation: .ael/system.k
 - Test-source: src/test/python/test_component_boundaries.py
+- Invariant: yes
 - Formal: ael .ael
 - Verify: test test_component_boundaries_hold
 - Verify: test test_component_boundaries_reject_a_forbidden_import
@@ -41,7 +42,6 @@ import the Raspberry Pi hardware libraries (`board`, `busio`, `digitalio`, `adaf
 - Implementation: src/main/python/lora/radio.py
 - Implementation: src/main/python/lora/__init__.py
 - Test-source: src/test/python/test_project_rules.py
-- Formal: none (a static import rule, enforced by Ruff and checked by tests on both sides of it)
 - Verify: test test_hardware_imports_outside_drivers_fail_the_lint
 - Verify: test test_hardware_imports_in_drivers_pass_the_lint
 

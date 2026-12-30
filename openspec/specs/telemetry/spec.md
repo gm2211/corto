@@ -20,7 +20,6 @@ true-wind reading. None of them SHALL raise when read.
 - Implementation: src/main/python/boat/telemetry/wind_direction_estimator.py
 - Caller: src/main/python/boat/navigation/navigator.py
 - Test-source: src/test/python/test_sensors.py
-- Formal: none (fixed placeholder readings, covered by tests that read each sensor)
 - Verify: test test_placeholder_sensors_report_a_defined_reading
 - Verify: test test_wind_direction_estimate_is_the_wind_vane_reading
 
@@ -45,7 +44,6 @@ below 45 degrees, close reach below 79, beam reach below 101, broad reach below 
 
 - Implementation: src/main/python/api/objects/nav_params/sail_trim.py
 - Test-source: src/test/python/test_sensors.py
-- Formal: none (a five-band classifier, covered by tests at every band edge and every tenth of a degree for symmetry)
 - Verify: test test_point_of_sail_from_wind_angle
 - Verify: test test_point_of_sail_is_the_same_on_either_tack
 

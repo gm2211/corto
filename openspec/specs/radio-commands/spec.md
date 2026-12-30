@@ -34,7 +34,6 @@ well-formed message.
 - Implementation: src/main/python/api/objects/__init__.py
 - Implementation: src/main/python/api/__init__.py
 - Test-source: src/test/python/test_lora_commands.py
-- Formal: none (finite text format, covered by round-trip tests over every command and boundary value)
 - Verify: test test_percent_commands_round_trip
 - Verify: test test_send_telemetry_is_a_bare_t
 - Verify: test test_set_destination_round_trips
@@ -64,7 +63,6 @@ outside 0 to 100.
 - Implementation: src/main/python/api/objects/units/gps_coord.py
 - Implementation: src/main/python/api/objects/units/percent.py
 - Test-source: src/test/python/test_lora_commands.py
-- Formal: none (input validation of a finite format, covered by tests over each boundary)
 - Verify: test test_malformed_percent_commands_are_rejected
 - Verify: test test_malformed_destinations_are_rejected
 - Verify: test test_percent_rejects_values_outside_0_to_100
@@ -88,7 +86,6 @@ send nothing and SHALL NOT raise inside the radio callback.
 - Caller: src/main/python/boat/corto.py
 - Dependency: src/main/python/lora/radio.py
 - Test-source: src/test/python/test_command_dispatch.py
-- Formal: none (one dispatch per message with no state between messages, covered by tests)
 - Verify: test test_manual_commands_reach_the_controller
 - Verify: test test_set_destination_updates_the_destination
 - Verify: test test_telemetry_request_is_answered_with_the_recorded_nav_params
@@ -112,7 +109,6 @@ degrees and sail trim percent.
 - Implementation: src/main/python/api/objects/units/speed.py
 - Implementation: src/main/python/api/objects/units/knots.py
 - Test-source: src/test/python/test_telemetry_format.py
-- Formal: none (fixed text layout, covered by a test of every field)
 - Verify: test test_nav_params_serialize_in_field_order
 
 #### Scenario: Recorded parameters
